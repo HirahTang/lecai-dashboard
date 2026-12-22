@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>乐采教育医疗市场看板</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="claude:search" content="乐采平台教育和医疗客户的市场分析看板。按高校、中职、医疗三个客群查看预算单位覆盖率、GMV 同比、客户留存、集中度、GMV 增减拆解、各区划覆盖情况、客户明细和按规则测算的下一年目标。可以导入新的 idata 采购单位汇总表格来更新全部数字。政府采购电商平台的客户运营仪表盘。">
+<style>
+/* 布局：顶部数据来源与导入；客群页签；先结论和指标卡，再图表，最后明细表 */
+:root{
+  --page:#f6f7f9; --surface:#ffffff; --ink:#191919; --ink2:#666666; --line:#e7e7e7; --axis:#c2c2c2;
+  --accent:#257de0; --accent-soft:#e6f0fc; --up:#257de0; --down:#dc3c3d; --good:#006c10; --warn:#8a5a00;
+  --chip:#eef0f3; --ring:rgba(11,11,11,.10);
+  --font:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark; --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --line:#303030; --axis:#474747;
+    --accent:#338ced; --accent-soft:#16283d; --up:#338ced; --down:#eb6263; --good:#53c556; --warn:#fbb315;
+    --chip:#262626; --ring:rgba(255,255,255,.10);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark; --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --line:#303030; --axis:#474747;
+  --accent:#338ced; --accent-soft:#16283d; --up:#338ced; --down:#eb6263; --good:#53c556; --warn:#fbb315;
+  --chip:#262626; --ring:rgba(255,255,255,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:14px/1.6 var(--font)}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:22px;margin:0;text-wrap:balance}
+h2{font-size:15px;margin:0 0 10px;text-wrap:balance}
+.sub{color:var(--ink2);font-size:13px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.btn{font:inherit;border:1px solid var(--ring);background:var(--surface);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--accent)}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:16px}
+.verdict{border-left:4px solid var(--accent);font-size:15px}
+.verdict ul{margin:8px 0 0;padding-left:18px;color:var(--ink2);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:12px 14px;min-width:0}
+.tile .k{color:var(--ink2);font-size:12px}
+.tile .v{font-size:24px;font-weight:650;line-height:1.3}
+.tile .d{font-size:12px;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.grid2>*{min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--ink2);font-weight:500;font-size:12px}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:72px}
+td.l,th.l{text-align:left}
+tr:hover td{background:var(--accent-soft)}
+.bar{display:inline-block;height:10px;border-radius:0 4px 4px 0;background:var(--accent);vertical-align:middle;min-width:1px}
+.barcell{min-width:92px;text-align:left}
+.barcell span.n{display:inline-block;width:44px;text-align:right;margin-right:6px}
+.wf{display:grid;grid-template-columns:86px 1fr 86px;gap:6px 10px;align-items:center}
+.wf .track{position:relative;height:18px;border-left:1px solid var(--axis)}
+.wf .seg{position:absolute;top:2px;height:14px;border-radius:4px;min-width:2px}
+.wf .lab{color:var(--ink2);font-size:13px}
+.wf .val{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--chip);font-size:12px;white-space:nowrap}
+.chip.up{color:var(--good)} .chip.down{color:var(--down)} .chip.warn{color:var(--warn)}
+.pos{color:var(--good)} .neg{color:var(--down)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.filters button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+input[type=search]{font:inherit;padding:6px 10px;border:1px solid var(--ring);border-radius:8px;background:var(--surface);color:var(--ink);min-width:180px}
+.note{color:var(--ink2);font-size:12px;margin-top:8px}
+#msg{font-size:13px}
+#msg.err{color:var(--down)}
+details summary{cursor:pointer;color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>乐采教育医疗市场看板</h1>
+      <div class="sub" id="source">正在加载数据…</div>
+    </div>
+    <div class="actions">
+      <label class="btn primary">导入新数据<input type="file" id="file" accept=".xlsx,.xls,.csv"></label>
+      <button id="reset" type="button">恢复内置数据</button>
+    </div>
+  </div>
+  <div id="msg" role="status"></div>
+  <details class="card">
+    <summary>怎么导入新数据</summary>
+    <div class="sub" style="margin-top:8px">
+      选择从 idata 导出的“采购单位数据汇总”表格（.xlsx）。页面读取其中“核心指标总表”这张表，需要有这几列：采购单位、分类（医院 / 高校 / 中职）、当年GMV、上一年GMV；有“当年订单数”“上一年订单数”会一并使用。如果表格里有“实例分布”这张表，外省同名机构的交易会被自动剔除。<br>
+      导入后所有数字立即重算，并保存在这台设备的这个浏览器里；别人打开这个网页看到的仍是内置数据。单位所属的区划和机构类型沿用内置名单，名单里没有的新单位归入“未匹配”。
+    </div>
+  </details>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <section class="card verdict" id="verdict"></section>
+  <section class="tiles" id="tiles"></section>
+
+  <div class="grid2">
+    <section class="card"><h2>GMV 增减拆解（万元）</h2><div id="bridge" class="wf"></div><div class="note">老客户指上一年和当年都有交易的单位。</div></section>
+    <section class="card"><h2>客户分层（按当年 GMV）</h2><div class="scroll"><table id="tiers"></table></div><div class="note" id="tiernote"></div></section>
+  </div>
+
+  <div class="grid2">
+    <section class="card"><h2 id="regtitle">各区划覆盖情况</h2><div class="scroll"><table id="regions"></table></div></section>
+    <section class="card"><h2 id="typetitle">按机构类型</h2><div class="scroll"><table id="types"></table></div><div class="note" id="typenote"></div></section>
+  </div>
+
+  <section class="card">
+    <h2>客户明细和下一年目标</h2>
+    <div class="filters" id="cfilters"></div>
+    <div class="scroll"><table id="customers"></table></div>
+    <div class="note">下一年目标按规则测算：新增或增长超过 50% 的按持平；基本稳定的 ×1.10；下滑超过 10% 的收回一半下滑额；当年无交易且上一年不低于 10 万元的按上一年的 30%。金额单位：万元。</div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const SEGS = ['高校', '中职', '医疗'];
+const TIERS = [[500, '500 以上'], [100, '100–500'], [10, '10–100'], [0, '10 以下']];
+const OTHER_PROV = /^(湖南|重庆|云南|贵州|广东|四川|湖北|江西|浙江|江苏|福建|海南|河南|河北|山东|山西|陕西|甘肃|安徽|上海|北京|天津|辽宁|吉林|黑龙江|内蒙古|宁夏|青海|新疆|西藏)/;
+const KEY = 'lecai-dashboard-import-v1';
+let BASE = [], UNITS = [], seg = '医疗', cmode = 'top', query = '', srcText = '';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('zh-CN', {maximumFractionDigits: d});
+const pct = (a, b, d = 1) => b ? fmt(100 * a / b, d) + '%' : '—';
+const signed = x => (x > 0 ? '+' : '') + fmt(x);
+const norm = s => s.replace(/[（(].*?[）)]/g, '').trim();
+const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+
+function toUnits(rows){ return rows.map(r => ({name:r[0], cat:r[1], grp:r[2], typ:r[3], cur:+r[4]||0, prev:+r[5]||0, oc:+r[6]||0, op:+r[7]||0, st:r[8]||''})); }
+
+function stats(us){
+  const act = us.filter(u => u.cur > 0), was = us.filter(u => u.prev > 0);
+  const kept = us.filter(u => u.cur > 0 && u.prev > 0), neu = us.filter(u => u.cur > 0 && u.prev <= 0), lost = us.filter(u => u.cur <= 0 && u.prev > 0);
+  const gmv = sum(us, u => u.cur), prev = sum(us, u => u.prev), oc = sum(us, u => u.oc), op = sum(us, u => u.op);
+  const vals = act.map(u => u.cur).sort((a, b) => b - a);
+  return {n: us.length, act: act.length, was: was.length, gmv, prev, oc, op,
+    kept: kept.length, neu: neu.length, lost: lost.length,
+    exp: sum(kept.filter(u => u.cur >= u.prev), u => u.cur - u.prev), con: sum(kept.filter(u => u.cur < u.prev), u => u.cur - u.prev),
+    newG: sum(neu, u => u.cur), lostG: -sum(lost, u => u.prev), keptG: sum(kept, u => u.cur),
+    top: act.slice().sort((a, b) => b.cur - a.cur)[0], cr1: vals.length ? vals[0] / gmv : 0, cr5: gmv ? sum(vals.slice(0, 5), v => v) / gmv : 0,
+    median: vals.length ? (vals.length % 2 ? vals[(vals.length - 1) / 2] : (vals[vals.length / 2 - 1] + vals[vals.length / 2]) / 2) : 0};
+}
+function target(u){
+  if (u.cur <= 0) return ['挽回', u.prev >= 10 ? 0.3 * u.prev : 0];
+  if (u.prev > 0 && u.cur < 0.9 * u.prev) return ['修复', u.cur + 0.5 * (u.prev - u.cur)];
+  if (u.prev <= 0 || u.cur > 1.5 * u.prev) return ['巩固', u.cur];
+  return ['保有提升', u.cur * 1.1];
+}
+
+function render(){
+  const us = UNITS.filter(u => u.cat === seg), s = stats(us);
+  $('source').textContent = srcText;
+  $('tabs').innerHTML = SEGS.map(x => `<button type="button" role="tab" aria-selected="${x === seg}" data-seg="${x}">${x}</button>`).join('');
+  const yoy = s.prev ? (s.gmv / s.prev - 1) * 100 : null, nrr = s.prev ? 100 * s.keptG / s.prev : null, ret = s.was ? 100 * s.kept / s.was : null;
+  // 结论
+  const tgt = sum(us, u => target(u)[1]);
+  const lines = [];
+  lines.push(`${s.n.toLocaleString()} 家目标单位里有 ${s.act} 家在平台交易，覆盖率 ${pct(s.act, s.n)}。`);
+  if (yoy !== null) lines.push(`GMV ${fmt(s.gmv)} 万元，同比 ${signed(yoy)}%；老客户增购 ${signed(s.exp)}、减购 ${signed(s.con)}，新增 ${signed(s.newG)}、流失 ${signed(s.lostG)}。`);
+  if (s.top) lines.push(`第一大客户 ${esc(s.top.name)} 占 ${pct(s.top.cur, s.gmv)}，前五大占 ${fmt(100 * s.cr5)}%。`);
+  lines.push(`按规则测算，下一年目标约 ${fmt(tgt)} 万元（${s.gmv ? signed((tgt / s.gmv - 1) * 100) + '%' : '—'}）。`);
+  let head;
+  if (yoy === null) head = '没有上一年数据，无法判断趋势。';
+  else if (yoy < 0 && Math.abs(s.con) > Math.abs(s.lostG)) head = `${seg}在下滑，主要是老客户买得少了，其次才是客户流失，需要先守住存量。`;
+  else if (yoy < 0) head = `${seg}在下滑，主要是客户流失，需要逐家查清去向。`;
+  else if (s.cr1 > 0.4) head = `${seg}在增长，但过度依赖第一大客户，覆盖面没有同步扩大。`;
+  else head = `${seg}在增长，重点是把现有做法复制到还没覆盖的单位。`;
+  $('verdict').innerHTML = `<strong>${head}</strong><ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
+  // 指标卡
+  const tile = (k, v, d) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d || '&nbsp;'}</div></div>`;
+  const arrow = x => x === null ? '' : `<span class="${x >= 0 ? 'pos' : 'neg'}">${x >= 0 ? '▲' : '▼'} ${fmt(Math.abs(x))}%</span>`;
+  $('tiles').innerHTML = [
+    tile('目标预算单位', s.n.toLocaleString(), '名单内全部单位'),
+    tile('有交易单位', s.act, `上一年 ${s.was} 家`),
+    tile('预算单位覆盖率', pct(s.act, s.n), `上一年 ${pct(s.was, s.n)}`),
+    tile('GMV（万元）', fmt(s.gmv), `同比 ${arrow(yoy)}　上一年 ${fmt(s.prev)}`),
+    tile('户均 GMV（万元）', s.act ? fmt(s.gmv / s.act) : '—', `中位数 ${fmt(s.median, 2)}`),
+    tile('笔单价（万元）', s.oc ? fmt(s.gmv / s.oc, 2) : '—', `订单 ${s.oc.toLocaleString()} 笔，上一年 ${s.op.toLocaleString()}`),
+    tile('客户留存率', ret === null ? '—' : fmt(ret) + '%', `留存 ${s.kept}　新增 ${s.neu}　流失 ${s.lost}`),
+    tile('GMV 净留存率', nrr === null ? '—' : fmt(nrr) + '%', nrr === null ? '' : (nrr >= 100 ? '老客户整体在多买' : '老客户整体在少买')),
+  ].join('');
+  // 增减拆解：同一刻度的累计条
+  const steps = [['上一年 GMV', s.prev, 0, s.prev, 'base'], ['老客户增购', s.exp], ['老客户减购', s.con], ['新增客户', s.newG], ['流失客户', s.lostG]];
+  let run = s.prev; for (const st of steps.slice(1)) { const a = run; run += st[1]; st.push(Math.min(a, run), Math.max(a, run), st[1] >= 0 ? 'up' : 'down'); }
+  steps.push(['当年 GMV', s.gmv, 0, s.gmv, 'base']);
+  const mx = Math.max(...steps.map(t => t[3]), 1);
+  $('bridge').innerHTML = steps.map(t => `<div class="lab">${t[0]}</div><div class="track"><div class="seg" title="${t[0]}：${t[4] === 'base' ? fmt(t[1]) : signed(t[1])} 万元" style="left:${100 * t[2] / mx}%;width:${100 * (t[3] - t[2]) / mx}%;background:${t[4] === 'base' ? 'var(--axis)' : t[4] === 'up' ? 'var(--up)' : 'var(--down)'}"></div></div><div class="val ${t[4] === 'up' ? 'pos' : t[4] === 'down' ? 'neg' : ''}">${t[4] === 'base' ? fmt(t[1]) : signed(t[1])}</div>`).join('');
+  // 分层
+  const act = us.filter(u => u.cur > 0);
+  const trows = TIERS.map(([lo, name], i) => { const hi = i ? TIERS[i - 1][0] : Infinity; const g = act.filter(u => u.cur >= lo && u.cur < hi); return [name, g.length, sum(g, u => u.cur)]; });
+  $('tiers').innerHTML = `<tr><th>年 GMV（万元）</th><th>家数</th><th>GMV</th><th class="l">占比</th></tr>` + trows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${fmt(r[2])}</td><td class="barcell"><span class="n">${pct(r[2], s.gmv)}</span><span class="bar" title="${r[0]}：${fmt(r[2])} 万元" style="width:${s.gmv ? 36 * r[2] / s.gmv : 0}px"></span></td></tr>`).join('');
+  $('tiernote').textContent = act.length ? `有交易的 ${act.length} 家里，10 万元以下的有 ${trows[3][1]} 家。` : '';
+  // 区划
+  const by = (key) => { const m = new Map(); for (const u of us) { const k = u[key] || '未匹配'; if (!m.has(k)) m.set(k, []); m.get(k).push(u); } return [...m].map(([k, g]) => [k, stats(g)]).sort((a, b) => b[1].gmv - a[1].gmv || b[1].n - a[1].n); };
+  const regTable = rows => `<tr><th>${seg === '医疗' ? '区划' : '所在地市'}</th><th>单位数</th><th>有交易</th><th class="l">覆盖率</th><th>当年 GMV</th><th>上一年</th><th>同比</th></tr>` + rows.map(([k, t]) => `<tr><td>${esc(k)}</td><td>${t.n}</td><td>${t.act}</td><td class="barcell"><span class="n">${pct(t.act, t.n)}</span><span class="bar" title="${esc(k)}：${t.act} / ${t.n}" style="width:${t.n ? 36 * t.act / t.n : 0}px"></span></td><td>${fmt(t.gmv)}</td><td>${fmt(t.prev)}</td><td class="${t.gmv >= t.prev ? 'pos' : 'neg'}">${t.prev ? signed((t.gmv / t.prev - 1) * 100) + '%' : '—'}</td></tr>`).join('');
+  $('regtitle').textContent = seg === '医疗' ? '各区划覆盖情况' : '各地市覆盖情况（按学校所在地）';
+  $('regions').innerHTML = regTable(by('grp'));
+  if (seg === '医疗') {
+    $('typetitle').textContent = '按机构类型';
+    $('types').innerHTML = `<tr><th>类型</th><th>单位数</th><th>有交易</th><th class="l">覆盖率</th><th>当年 GMV</th><th>同比</th><th>户均</th><th>未覆盖</th></tr>` + by('typ').map(([k, t]) => `<tr><td>${esc(k)}</td><td>${t.n}</td><td>${t.act}</td><td class="barcell"><span class="n">${pct(t.act, t.n)}</span><span class="bar" style="width:${t.n ? 36 * t.act / t.n : 0}px" title="${esc(k)}：${t.act} / ${t.n}"></span></td><td>${fmt(t.gmv)}</td><td class="${t.gmv >= t.prev ? 'pos' : 'neg'}">${t.prev ? signed((t.gmv / t.prev - 1) * 100) + '%' : '—'}</td><td>${t.act ? fmt(t.gmv / t.act, 2) : '—'}</td><td>${t.n - t.act}</td></tr>`).join('');
+    $('typenote').textContent = '户均为有交易单位的平均年 GMV（万元），可作为同类新客户首年目标的参考。';
+  } else {
+    $('typetitle').textContent = '使用状态（来自学校清单的跟进记录）';
+    const m = new Map(); for (const u of us) { const k = u.st || '无跟进信息'; m.set(k, (m.get(k) || 0) + 1); }
+    const order = ['持续交易', '已注册无交易', '交易流失', '未注册', '无跟进信息'];
+    const rows = [...m].sort((a, b) => (order.indexOf(a[0]) + 99) % 99 - (order.indexOf(b[0]) + 99) % 99);
+    $('types').innerHTML = `<tr><th>状态</th><th>学校数</th><th class="l">占比</th></tr>` + rows.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${n}</td><td class="barcell"><span class="n">${pct(n, us.length)}</span><span class="bar" title="${esc(k)}：${n} 所" style="width:${36 * n / us.length}px"></span></td></tr>`).join('');
+    $('typenote').textContent = '状态来自 2026 年 12 月的学校清单，导入新交易数据不会更新这一栏。';
+  }
+  renderCustomers(us);
+}
+
+function customerRows(us){
+  let rows = us.filter(u => u.cur > 0 || u.prev > 0).map(u => { const [typ, t] = target(u); return {...u, typ2: typ, t, diff: u.cur - u.prev}; });
+  if (cmode === 'top') rows.sort((a, b) => b.cur - a.cur);
+  if (cmode === 'down') rows = rows.filter(r => r.cur > 0 && r.diff < 0).sort((a, b) => a.diff - b.diff);
+  if (cmode === 'lost') rows = rows.filter(r => r.cur <= 0).sort((a, b) => b.prev - a.prev);
+  if (cmode === 'new') rows = rows.filter(r => r.prev <= 0).sort((a, b) => b.cur - a.cur);
+  if (query) rows = rows.filter(r => (r.name + r.grp).includes(query));
+  return rows;
+}
+function renderCustomers(us){
+  const modes = [['top', '按 GMV 排序'], ['down', '下滑最多'], ['lost', '已流失'], ['new', '今年新增']];
+  if (!$('q')) $('cfilters').innerHTML = modes.map(([k, n]) => `<button type="button" data-mode="${k}">${n}</button>`).join('') + `<input type="search" id="q" placeholder="搜索单位或区划" aria-label="搜索单位或区划"><span class="sub" id="ccount"></span>`;
+  document.querySelectorAll('#cfilters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === cmode));
+  const all = customerRows(us), rows = all.slice(0, 40);
+  const cls = {'巩固': '', '保有提升': 'up', '修复': 'warn', '挽回': 'down'};
+  $('ccount').textContent = all.length > 40 ? `共 ${all.length} 家，显示前 40 家` : `共 ${all.length} 家`;
+  $('customers').innerHTML = `<tr><th>单位</th><th class="l">${seg === '医疗' ? '区划' : '地市'}</th><th>上一年</th><th>当年</th><th>增减</th><th class="l">类型</th><th>下一年目标</th></tr>` + (rows.length ? rows.map(r => `<tr><td>${esc(r.name)}</td><td class="l">${esc(r.grp)}</td><td>${fmt(r.prev, 2)}</td><td>${fmt(r.cur, 2)}</td><td class="${r.diff >= 0 ? 'pos' : 'neg'}">${signed(r.diff)}</td><td class="l"><span class="chip ${cls[r.typ2]}">${r.typ2}</span></td><td>${fmt(r.t)}</td></tr>`).join('') : `<tr><td colspan="7">没有符合条件的单位。</td></tr>`);
+}
+
+// 导入
+function setMsg(t, err){ $('msg').textContent = t; $('msg').className = err ? 'err' : ''; }
+function applyImport(recs, label){
+  const idx = new Map(); BASE.forEach(r => { idx.set(r[0], r); if (!idx.has(norm(r[0]))) idx.set(norm(r[0]), r); });
+  const out = new Map(BASE.map(r => [r[0], [r[0], r[1], r[2], r[3], 0, 0, 0, 0, r[8]]]));
+  let unknown = 0;
+  for (const [name, cat, cur, prev, oc, op] of recs) {
+    const b = idx.get(name) || idx.get(norm(name));
+    if (b) { const o = out.get(b[0]); o[4] = cur; o[5] = prev; o[6] = oc; o[7] = op; }
+    else { unknown++; out.set(name, [name, cat, '未匹配', cat === '医疗' ? '未匹配' : cat, cur, prev, oc, op, '']); }
+  }
+  UNITS = toUnits([...out.values()]); srcText = label + (unknown ? `；有 ${unknown} 家单位不在内置名单里，已归入“未匹配”` : '');
+  render();
+}
+async function importFile(file){
+  try {
+    if (!self.XLSX) throw new Error('表格解析组件没有加载成功，请刷新页面后再试。');
+    const wb = XLSX.read(await file.arrayBuffer());
+    const ws = wb.Sheets['核心指标总表'] || wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, {defval: ''});
+    if (!rows.length) throw new Error('表格是空的。');
+    const need = ['采购单位', '分类', '当年GMV', '上一年GMV'], miss = need.filter(k => !(k in rows[0]));
+    if (miss.length) throw new Error(`表格里缺少这些列：${miss.join('、')}。请确认导入的是 idata 的“核心指标总表”。`);
+    const bad = new Set();
+    if (wb.Sheets['实例分布']) for (const r of XLSX.utils.sheet_to_json(wb.Sheets['实例分布'], {defval: ''})) if (OTHER_PROV.test(String(r['实例'] || ''))) bad.add(String(r['采购单位']).trim());
+    const num = v => { const x = parseFloat(String(v).replace(/,/g, '')); return isFinite(x) ? x : 0; };
+    const seen = new Set(); let recs = [];
+    for (const r of rows) {
+      const name = String(r['采购单位']).trim(); if (!name || seen.has(name)) continue; seen.add(name);
+      let cat = String(r['分类']).trim(); if (cat === '医院') cat = '医疗'; if (!SEGS.includes(cat)) continue;
+      const z = bad.has(name);
+      recs.push([name, cat, z ? 0 : num(r['当年GMV']), z ? 0 : num(r['上一年GMV']), z ? 0 : num(r['当年订单数']), z ? 0 : num(r['上一年订单数'])]);
+    }
+    const tr = recs.filter(r => r[2] || r[3]);
+    const dup = new Set(tr.filter(a => tr.some(b => a !== b && a[0].length < b[0].length && b[0].endsWith(a[0]) && a[2] === b[2] && a[3] === b[3])).map(a => a[0]));
+    recs = recs.filter(r => !dup.has(r[0]) && (r[2] || r[3]));
+    if (!recs.length) throw new Error('没有读到任何有交易的高校、中职或医院记录。');
+    const label = `数据来源：导入的 ${file.name}（${new Date().toLocaleString('zh-CN')} 导入，${recs.length} 家有交易单位）`;
+    try { localStorage.setItem(KEY, JSON.stringify({label, recs})); } catch (e) {}
+    applyImport(recs, label);
+    setMsg(`已导入 ${file.name}：读到 ${recs.length} 家有交易单位` + (bad.size ? `，剔除 ${bad.size} 家外省同名机构` : '') + (dup.size ? `，去掉 ${dup.size} 条重复记录` : '') + '。');
+  } catch (e) { setMsg('导入失败：' + e.message, true); }
+  $('file').value = '';
+}
+function useBase(){ UNITS = toUnits(BASE); srcText = '数据来源：内置数据（idata 采购单位数据汇总，2026 年 12 月 22 日导出；当年 = 2026，上一年 = 2025）'; render(); }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.seg) { seg = t.dataset.seg; query = ''; if ($('q')) $('q').value = ''; render(); }
+  if (t.dataset.mode) { cmode = t.dataset.mode; renderCustomers(UNITS.filter(u => u.cat === seg)); }
+  if (t.id === 'reset') { try { localStorage.removeItem(KEY); } catch (e) {} useBase(); setMsg('已恢复内置数据。'); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value.trim(); renderCustomers(UNITS.filter(u => u.cat === seg)); } });
+$('file').addEventListener('change', e => { if (e.target.files[0]) importFile(e.target.files[0]); });
+addEventListener('claude:export', e => e.detail.setRows('#customers', customerRows(UNITS.filter(u => u.cat === seg)).map(r => ({'单位': r.name, '区划': r.grp, '上一年': fmt(r.prev, 2), '当年': fmt(r.cur, 2), '类型': r.typ2, '下一年目标': fmt(r.t)}))));
+
+fetch('data.json').then(r => r.json()).then(d => {
+  BASE = d; let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (saved && saved.recs) applyImport(saved.recs, saved.label); else useBase();
+}).catch(() => { $('source').textContent = ''; setMsg('内置数据没有加载成功，请刷新页面。', true); });
+</script>
+</body>
+</html>
