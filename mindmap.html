@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027年乐采业务规划导图</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<style>
+/* 布局：顶部标题和操作；下方是从左到右展开的树，点击节点收起或展开 */
+:root{--page:#f6f7f9;--surface:#fff;--ink:#191919;--ink2:#666;--line:#c2c2c2;--ring:rgba(11,11,11,.12);--accent:#257de0;
+  --b1:#257de0;--b2:#f47230;--b3:#00b894;--b4:#6a4ce2;--font:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif}
+@media (prefers-color-scheme: dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#474747;--ring:rgba(255,255,255,.14);--accent:#338ced;--b1:#338ced;--b2:#e76624;--b3:#00a888;--b4:#9887ef}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--ink);font:14px/1.5 var(--font);display:flex;flex-direction:column}
+header{padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ring);background:var(--surface)}
+h1{font-size:18px;margin:0}
+.sub{color:var(--ink2);font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,a.btn{font:inherit;border:1px solid var(--ring);background:var(--surface);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer;text-decoration:none}
+button:hover,a.btn:hover{border-color:var(--accent)}
+button:focus-visible,a.btn:focus-visible,.label:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#wrap{flex:1;overflow:auto;padding:24px 16px 48px}
+.node{display:flex;align-items:center}
+.label{position:relative;flex:none;max-width:300px;margin:4px 0;padding:6px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--ring);border-left:4px solid var(--bc,var(--line));text-align:left;white-space:normal}
+.node.kids>.label{cursor:pointer}
+.node.kids>.label::after{content:"";position:absolute;left:100%;top:50%;width:22px;height:1px;background:var(--line)}
+.node.kids.closed>.label::after{display:none}
+.children{display:flex;flex-direction:column;margin-left:22px;border-left:1px solid var(--line)}
+.children>.node::before{content:"";flex:none;width:18px;height:1px;background:var(--line)}
+.closed>.children{display:none}
+.count{display:none;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--page);color:var(--ink2);font-size:12px}
+.closed>.label .count{display:inline-block}
+.root>.label{font-weight:650;font-size:16px;border-left-color:var(--accent)}
+.d1>.label{font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>2027年乐采业务规划导图</h1><div class="sub">点击带数字的节点可以展开或收起。金额单位为万元，2026 年数据截至 12 月 17 日。</div></div>
+  <div class="actions">
+    <button type="button" id="open">全部展开</button>
+    <button type="button" id="fold">只看前两级</button>
+    <a class="btn" href="lecai-2027-plan.xmind" download="2027年乐采业务规划.xmind">下载 XMind 文件</a>
+    <a class="btn" href="mindmap.html" download="2027年乐采业务规划导图.html">下载本网页</a>
+  </div>
+</header>
+<div id="wrap"><div id="map"></div></div>
+<script>
+const TREE = {"t": "2027年乐采业务规划（广西）", "c": [{"t": "一、2026年教育、医疗运营分析", "c": [{"t": "toG 该看什么", "c": [{"t": "市场是一份数得清的预算单位名单 → 看覆盖率"}, {"t": "采购额由预算决定 → 看户均GMV、老客户增减"}, {"t": "进场靠制度 → 看是否写进内控、竞价占比"}, {"t": "同县、同类单位互相参照，由在用单位带动 → 按层级、区划拆开看"}, {"t": "不借主管部门或财政去推：单位不愿让上级看到自有资金采购数据"}]}, {"t": "教育", "c": [{"t": "高校：67所，有交易15所（22.4%），GMV 5,605万，+15.6%"}, {"t": "中职：177所，有交易8所（4.5%），GMV 329万，+39.0%"}, {"t": "高校净留存率 104.4%，客户留存率 86.7%"}, {"t": "集中度：医科大占 43.2%，前五大占 78.7%"}, {"t": "大增大减：医科大 +1,014；生态工程职院、职业师范合计 -1,179"}, {"t": "竞价占高校GMV 43.9%（上年 27.6%），只来自3所学校"}, {"t": "已注册25所只有一半在用；34所无任何跟进信息"}, {"t": "最近30天占全年 17.9%，年底预算执行集中"}, {"t": "一句话：样板已跑通（竞价写进内控），但只有三所，其余还没复制"}]}, {"t": "医疗", "c": [{"t": "2,224家，有交易109家（4.9%），GMV 1,649万，-26.7%"}, {"t": "净留存率 63.5%，客户留存率 70.2%"}, {"t": "老客户减购 -662，流失 -284；增购+新增只有 +345"}, {"t": "医院层：340家，GMV 1,101万，-29.8%，订单数 1,968→687"}, {"t": "卫生院：1,474家，覆盖率 4.9%，户均 6.62万"}, {"t": "覆盖率：贺州 19.5% 最高；桂林 0.4%、贵港 0.8%、防城港 0"}, {"t": "百色 670万中田东县人民医院占 89.6%"}, {"t": "竞价只有 287万（3家），大额采购没进平台"}, {"t": "没进场的原因：内控未纳入、定点供应商未到期、缺本地供应商"}, {"t": "更根本的原因：乐采从政采平台剥离，原来的统一入口没有了，大部分客户流失"}, {"t": "一句话：头部医院在流失采购额，基层覆盖不到5%，先止血再扩面"}]}, {"t": "还缺的数据", "c": [{"t": "各单位年度采购预算、限额以下自行采购额"}, {"t": "各单位内控是否已写入乐采"}, {"t": "各地市教育医疗以外的前十大采购单位"}]}]}, {"t": "二、2027年GMV和营收目标", "c": [{"t": "全区（报三档）", "c": [{"t": "2026：GMV 21,445万，营收 321.7万；原定目标 4亿，完成 53%"}, {"t": "保底：2.25亿（22,507万，+5.0%），营收 337.6万"}, {"t": "目标：2.41亿（24,082万，+12.3%），营收 361.2万"}, {"t": "冲刺：2.57亿（25,694万，+19.8%），营收约 385万"}, {"t": "保底到目标差 1,575：修复 1,014 + 挽回 81 + 转化 479"}, {"t": "目标到冲刺差 1,612：转化提到50% +774；其他客户 +15% +438；开拓清单全完成 +400"}, {"t": "为什么不再报4亿：需要增长87%，2026年实际增速13.2%"}]}, {"t": "目标规则（逐家客户定）", "c": [{"t": "巩固：今年新增或增长超50% → 持平（54家）"}, {"t": "保有提升：基本稳定 → ×1.10（27家）"}, {"t": "修复：下滑超10% → 收回一半下滑额（50家）"}, {"t": "挽回：今年无交易 → 去年的30%（40家）"}, {"t": "转化：有明确上线节点 → 原KA目标的20%（11家）"}, {"t": "其他客户：区本级、贺州 +10%，其余地市持平"}]}, {"t": "分条线（保底 / 目标）", "c": [{"t": "教育：6,011 / 6,955（2026年 5,934）"}, {"t": "医疗：1,666 / 2,297（2026年 1,649）"}, {"t": "其他客户：14,830（无客户级数据）"}]}, {"t": "分地市（保底 / 目标）", "c": [{"t": "区本级 9,527 / 10,763"}, {"t": "贺州（含贺采云）6,113 / 6,152"}, {"t": "梧州 1,618 / 1,719"}, {"t": "南宁 1,471 / 1,474"}, {"t": "百色 806 / 865"}, {"t": "玉林 798 / 811"}, {"t": "河池 606 / 651"}, {"t": "北海 326 / 327"}, {"t": "柳州 304 / 316"}, {"t": "来宾 210 / 210"}, {"t": "桂林 150 / 182"}, {"t": "钦州 124 / 150"}, {"t": "防城港 138 / 138"}, {"t": "贵港 64 / 67"}, {"t": "崇左 45 / 50"}, {"t": "企采区本级 208 / 208"}]}, {"t": "重点客户（2026 → 2027目标）", "c": [{"t": "巩固", "c": [{"t": "广西医科大学 2,421 → 2,421"}, {"t": "广西警察学院 927 → 927"}, {"t": "广西工商职业技术学院 347 → 347"}, {"t": "北海职业学院 316 → 316"}, {"t": "广西机电工程学校 234 → 234"}, {"t": "广西民族大学 230 → 230"}, {"t": "贺州市人民医院 122 → 122"}]}, {"t": "保有提升", "c": [{"t": "玉林师范学院 398 → 438"}, {"t": "广西现代职业技术学院 187 → 206"}, {"t": "广西自然资源职业技术学院 147 → 161"}]}, {"t": "修复", "c": [{"t": "田东县人民医院 601 → 648"}, {"t": "广西职业师范学院 251 → 498"}, {"t": "广西生态工程职业技术学院 6 → 349"}, {"t": "广西壮族自治区肿瘤医院 196 → 240"}, {"t": "广西制造工程职业技术学院 185 → 233"}, {"t": "梧州市工人医院 3 → 74"}]}, {"t": "转化", "c": [{"t": "广西医科大学第一附属医院 37 → 200"}, {"t": "广西中医药大学 0 → 80"}, {"t": "右江民族医学院 0 → 60"}, {"t": "桂林医科大学 0 → 60"}, {"t": "桂林电子科技大学 0 → 40"}]}]}, {"t": "各地市新客户开拓", "c": [{"t": "每家首年目标", "c": [{"t": "高校 50万"}, {"t": "县级及以上医院 8万"}, {"t": "中职 10万"}, {"t": "卫生院、社区卫生服务中心 4万"}, {"t": "妇幼保健院 3.5万"}]}, {"t": "清单：医院17家 + 基层36家 + 中职12所 = 65家，约400万"}, {"t": "考核按一半：不少于30家、约200万，不计入目标"}, {"t": "例：百色 = 1家医院 + 2家卫生院 + 1所中职 = 26万"}, {"t": "成片重点：南宁、桂林、贵港、防城港"}]}]}, {"t": "三、2027年方向与执行", "c": [{"t": "四个打法", "c": [{"t": "A. 大客户保有", "c": [{"t": "对象：年GMV 100万以上约20家"}, {"t": "年初拿年度采购计划；每季度线下拜访；经办人更换一周内上门"}, {"t": "目标：保有率 ≥90%"}]}, {"t": "B. 下滑和流失客户修复", "c": [{"t": "对象：修复50家、挽回40家，重点13家"}, {"t": "逐家查清：钱去哪了、为什么走、什么条件能回"}, {"t": "目标：收回 1,095万"}]}, {"t": "C. 制度准入", "c": [{"t": "对象：11家转化客户、9所汇易采院校、12所已注册无交易高校"}, {"t": "内控条款范本、招标指引；把样板做法整理成书面案例带到客户处讲"}, {"t": "借家具用具新目录做宣讲；定点供应商到期台账"}, {"t": "目标：写入内控 ≥5家，新增 479万"}]}, {"t": "D. 新客户成片开拓", "c": [{"t": "对象：各地市未覆盖的医院、基层机构、中职"}, {"t": "先问清钟山县、博白县是怎么成片上线的，再照做"}, {"t": "不通过卫健局、教育局等主管部门，由在用单位介绍同县同类单位"}, {"t": "目标：不少于30家"}]}]}, {"t": "两件必做的事", "c": [{"t": "供应商管理体系", "c": [{"t": "12月–1月设置，2–3月宣贯，4月1日落地"}, {"t": "支撑打法A、B：解决处罚规则、竞价投诉、缺本地供应商"}]}, {"t": "供应商大会", "c": [{"t": "2027年3月第三周"}, {"t": "直接收益 11.8万"}, {"t": "支撑打法D：招募地市本地供应商"}]}]}, {"t": "半年度和季度（保底 / 目标）", "c": [{"t": "Q1（15%）：3,376 / 3,612，摸底、定规则、办大会"}, {"t": "Q2（25%）：5,627 / 6,021，修复回流、首批制度准入"}, {"t": "上半年：9,003 / 9,633"}, {"t": "Q3（25%）：5,627 / 6,021，基层和中职铺开"}, {"t": "Q4（35%）：7,877 / 8,429，预算执行冲刺、锁定次年"}, {"t": "6月底判断：修复回流 <300 或写入内控 <2家 → 下半年只管保底目标"}]}, {"t": "月度节点", "c": [{"t": "1月：客户分级建档；13家修复客户立项；供应商规则定稿"}, {"t": "2月：春节后回访大客户、收年度采购计划；内控工具包成稿"}, {"t": "3月：供应商大会；家具用具新目录宣讲；Q1复盘"}, {"t": "4月：供应商管理体系落地；流失客户集中拜访"}, {"t": "5月：制度准入试点出首单；第一个成片县启动"}, {"t": "6月：半年复盘；代理机构首批签约"}, {"t": "7月：摸排高校暑期项目；中职集中拜访"}, {"t": "8月：开学前采购保障；第二个成片县"}, {"t": "9月：高校培训；腰部医院扩品类；Q3复盘"}, {"t": "10月：收集Q4待执行项目；第三个成片县"}, {"t": "11月：预算执行冲刺；推动写入次年内控"}, {"t": "12月：大客户签次年框架；年度复盘"}]}, {"t": "每周", "c": [{"t": "周一看板：GMV进度、大客户异常、修复进展、本周拜访"}, {"t": "周五更新跟进记录：对接人、结论、下一步、日期"}, {"t": "每名商务每周至少2次线下拜访"}, {"t": "预警：大客户连续4周无交易、经办人变更、供应商投诉"}]}, {"t": "节点记录和判断", "c": [{"t": "记录：日期、事项、达成标准、实际结果、是否完成、完成质量、下一步、责任人"}, {"t": "好：按期且达标 → 进入下一节点"}, {"t": "一般：延期超两周或达标70%以上 → 两周内补齐"}, {"t": "差：未完成或低于70% → 换打法、升级对接或放弃"}, {"t": "连续两个节点为差 → 停止投入"}]}]}, {"t": "四、需要她判断的假设", "c": [{"t": "修复类\"收回一半\"是假设，职业师范和生态工程两家占 590万"}, {"t": "转化类客户2026年几乎全部落空，只计入目标档"}, {"t": "重点客户表里有8家两年都没有交易数据，全部是转化类"}, {"t": "\"其他客户\"没有名单，区本级和贺州 +10% 是估的"}, {"t": "季度比例是估的，需2026年分月数据"}, {"t": "营收统一按1.5%费率"}]}]};
+const COLORS = ['var(--b1)', 'var(--b2)', 'var(--b3)', 'var(--b4)'];
+function count(n){ return (n.c || []).reduce((t, x) => t + 1 + count(x), 0); }
+function build(n, depth, color){
+  const el = document.createElement('div');
+  el.className = 'node d' + depth + (depth === 0 ? ' root' : '') + (n.c ? ' kids' : '') + (n.c && depth >= 2 ? ' closed' : '');
+  const lab = document.createElement(n.c ? 'button' : 'div');
+  lab.className = 'label'; if (n.c) lab.type = 'button';
+  if (color) lab.style.setProperty('--bc', color);
+  lab.append(n.t);
+  if (n.c) { const c = document.createElement('span'); c.className = 'count'; c.textContent = '+' + count(n); lab.append(c); lab.setAttribute('aria-expanded', depth < 2); }
+  el.append(lab);
+  if (n.c) {
+    const box = document.createElement('div'); box.className = 'children';
+    n.c.forEach((k, i) => box.append(build(k, depth + 1, depth === 0 ? COLORS[i % COLORS.length] : color)));
+    el.append(box);
+    lab.addEventListener('click', () => { const closed = el.classList.toggle('closed'); lab.setAttribute('aria-expanded', !closed); });
+  }
+  return el;
+}
+document.getElementById('map').append(build(TREE, 0, null));
+function setAll(fn){ document.querySelectorAll('.node.kids').forEach(el => { const closed = fn(el); el.classList.toggle('closed', closed); el.querySelector('.label').setAttribute('aria-expanded', !closed); }); }
+document.getElementById('open').addEventListener('click', () => setAll(() => false));
+document.getElementById('fold').addEventListener('click', () => setAll(el => !(el.classList.contains('d0') || el.classList.contains('d1'))));
+</script>
+</body>
+</html>
