@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XMind 查看器</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<style>
+/* 布局：顶部标题和操作；下方是从左到右展开的树，点击节点收起或展开 */
+:root{--page:#f6f7f9;--surface:#fff;--ink:#191919;--ink2:#666;--line:#c2c2c2;--ring:rgba(11,11,11,.12);--accent:#257de0;
+  --b1:#257de0;--b2:#f47230;--b3:#00b894;--b4:#6a4ce2;--font:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif}
+@media (prefers-color-scheme: dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#474747;--ring:rgba(255,255,255,.14);--accent:#338ced;--b1:#338ced;--b2:#e76624;--b3:#00a888;--b4:#9887ef}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--ink);font:14px/1.5 var(--font);display:flex;flex-direction:column}
+header{padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ring);background:var(--surface)}
+h1{font-size:18px;margin:0}
+.sub{color:var(--ink2);font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,a.btn,label.btn,select{font:inherit;border:1px solid var(--ring);background:var(--surface);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer;text-decoration:none}
+button:hover,a.btn:hover{border-color:var(--accent)}
+button:focus-visible,a.btn:focus-visible,.label:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#wrap{flex:1;overflow:auto;padding:24px 16px 48px}
+.node{display:flex;align-items:center}
+.label{position:relative;flex:none;max-width:300px;margin:4px 0;padding:6px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--ring);border-left:4px solid var(--bc,var(--line));text-align:left;white-space:normal}
+.node.kids>.label{cursor:pointer}
+.node.kids>.label::after{content:"";position:absolute;left:100%;top:50%;width:22px;height:1px;background:var(--line)}
+.node.kids.closed>.label::after{display:none}
+.children{display:flex;flex-direction:column;margin-left:22px;border-left:1px solid var(--line)}
+.children>.node::before{content:"";flex:none;width:18px;height:1px;background:var(--line)}
+.closed>.children{display:none}
+.count{display:none;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--page);color:var(--ink2);font-size:12px}
+.closed>.label .count{display:inline-block}
+.root>.label{font-weight:650;font-size:16px;border-left-color:var(--accent)}
+.d1>.label{font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>XMind 查看器</h1><div class="sub" id="info">选择或拖入一个 .xmind 文件，就能在浏览器里看到里面的脑图。文件只在你的浏览器里读取，不会上传。</div></div>
+  <div class="actions">
+    <label class="btn" style="background:var(--accent);color:#fff;border-color:var(--accent)">打开 .xmind 文件<input type="file" id="file" accept=".xmind" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+    <select id="sheets" aria-label="选择画布" hidden></select>
+    <button type="button" id="open">全部展开</button>
+    <button type="button" id="fold">只看前两级</button>
+  </div>
+</header>
+<div id="wrap"><div id="map"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const COLORS = ['var(--b1)', 'var(--b2)', 'var(--b3)', 'var(--b4)'];
+function count(n){ return (n.c || []).reduce((t, x) => t + 1 + count(x), 0); }
+function build(n, depth, color){
+  const el = document.createElement('div');
+  el.className = 'node d' + depth + (depth === 0 ? ' root' : '') + (n.c ? ' kids' : '') + (n.c && depth >= 2 ? ' closed' : '');
+  const lab = document.createElement(n.c ? 'button' : 'div');
+  lab.className = 'label'; if (n.c) lab.type = 'button';
+  if (color) lab.style.setProperty('--bc', color);
+  lab.append(n.t);
+  if (n.c) { const c = document.createElement('span'); c.className = 'count'; c.textContent = '+' + count(n); lab.append(c); lab.setAttribute('aria-expanded', depth < 2); }
+  el.append(lab);
+  if (n.c) {
+    const box = document.createElement('div'); box.className = 'children';
+    n.c.forEach((k, i) => box.append(build(k, depth + 1, depth === 0 ? COLORS[i % COLORS.length] : color)));
+    el.append(box);
+    lab.addEventListener('click', () => { const closed = el.classList.toggle('closed'); lab.setAttribute('aria-expanded', !closed); });
+  }
+  return el;
+}
+let SHEETS = [];
+const info = document.getElementById('info'), sel = document.getElementById('sheets');
+function conv(t){ // XMind 主题 -> {t, c}
+  let title = (t.title || '').replace(/\n/g, ' / ');
+  if (t.labels && t.labels.length) title += '  [' + t.labels.join('，') + ']';
+  const note = t.notes && t.notes.plain && t.notes.plain.content; if (note) title += '  （备注：' + note.replace(/\n/g, ' / ') + '）';
+  const kids = []; const ch = t.children || {};
+  for (const k of Object.keys(ch)) for (const c of ch[k]) kids.push(conv(c));
+  const d = {t: title || '（空）'}; if (kids.length) d.c = kids; return d;
+}
+function convXml(el){ // 旧版 XMind（content.xml）
+  const title = [...el.children].find(c => c.localName === 'title');
+  const kids = []; const ch = [...el.children].find(c => c.localName === 'children');
+  if (ch) for (const ts of ch.children) for (const t of ts.children) if (t.localName === 'topic') kids.push(convXml(t));
+  const d = {t: (title && title.textContent) || '（空）'}; if (kids.length) d.c = kids; return d;
+}
+function show(i){ const m = document.getElementById('map'); m.textContent = ''; m.append(build(SHEETS[i].root, 0, null)); }
+async function load(buf, name){
+  try {
+    const zip = await JSZip.loadAsync(buf);
+    if (zip.file('content.json')) {
+      const data = JSON.parse(await zip.file('content.json').async('string'));
+      SHEETS = data.map(s => ({title: s.title || '画布', root: conv(s.rootTopic)}));
+    } else if (zip.file('content.xml')) {
+      const doc = new DOMParser().parseFromString(await zip.file('content.xml').async('string'), 'application/xml');
+      SHEETS = [...doc.documentElement.children].filter(e => e.localName === 'sheet').map(s => ({title: ([...s.children].find(c => c.localName === 'title') || {}).textContent || '画布', root: convXml([...s.children].find(c => c.localName === 'topic'))}));
+    } else throw new Error('这个文件里没有找到脑图内容，可能不是 XMind 文件。');
+    if (!SHEETS.length) throw new Error('文件里没有画布。');
+    sel.innerHTML = SHEETS.map((s, i) => `<option value="${i}">${s.title.replace(/[<&]/g, '')}</option>`).join(''); sel.hidden = SHEETS.length < 2;
+    const n = SHEETS.reduce((t, s) => t + 1 + count(s.root), 0);
+    info.textContent = `正在查看：${name}（${SHEETS.length} 个画布，共 ${n} 个节点）。点击带数字的节点可以展开或收起。`;
+    show(0);
+  } catch (e) { info.textContent = '打不开这个文件：' + e.message; }
+}
+document.getElementById('file').addEventListener('change', async e => { const f = e.target.files[0]; if (f) load(await f.arrayBuffer(), f.name); });
+sel.addEventListener('change', () => show(+sel.value));
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) load(await f.arrayBuffer(), f.name); });
+fetch('lecai-2027-plan-template.xmind').then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b && !SHEETS.length) load(b, '2027年乐采业务规划（汇报版）.xmind（示例）'); }).catch(() => {});
+function setAll(fn){ document.querySelectorAll('.node.kids').forEach(el => { const closed = fn(el); el.classList.toggle('closed', closed); el.querySelector('.label').setAttribute('aria-expanded', !closed); }); }
+document.getElementById('open').addEventListener('click', () => setAll(() => false));
+document.getElementById('fold').addEventListener('click', () => setAll(el => !(el.classList.contains('d0') || el.classList.contains('d1'))));
+</script>
+</body>
+</html>
