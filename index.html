@@ -112,7 +112,7 @@ details summary{cursor:pointer;color:var(--accent)}
   </div>
 
   <div class="grid2">
-    <section class="card"><h2 id="regtitle">各区划覆盖情况</h2><div class="scroll"><table id="regions"></table></div></section>
+    <section class="card"><h2 id="regtitle">各区划覆盖情况</h2><div class="scroll"><table id="regions"></table></div><div class="note" id="regnote"></div></section>
     <section class="card"><h2 id="typetitle">按机构类型</h2><div class="scroll"><table id="types"></table></div><div class="note" id="typenote"></div></section>
   </div>
 
@@ -139,6 +139,7 @@ const pct = (a, b, d = 1) => b ? fmt(100 * a / b, d) + '%' : '—';
 const signed = x => (x > 0 ? '+' : '') + fmt(x);
 const norm = s => s.replace(/[（(].*?[）)]/g, '').trim();
 const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const lab = k => k === '未匹配' ? '不在公立名单内' : k;
 
 function toUnits(rows){ return rows.map(r => ({name:r[0], cat:r[1], grp:r[2], typ:r[3], cur:+r[4]||0, prev:+r[5]||0, oc:+r[6]||0, op:+r[7]||0, st:r[8]||''})); }
 
@@ -206,19 +207,21 @@ function render(){
   $('tiernote').textContent = act.length ? `有交易的 ${act.length} 家里，10 万元以下的有 ${trows[3][1]} 家。` : '';
   // 区划
   const by = (key) => { const m = new Map(); for (const u of us) { const k = u[key] || '未匹配'; if (!m.has(k)) m.set(k, []); m.get(k).push(u); } return [...m].map(([k, g]) => [k, stats(g)]).sort((a, b) => b[1].gmv - a[1].gmv || b[1].n - a[1].n); };
-  const regTable = rows => `<tr><th>${seg === '医疗' ? '区划' : '所在地市'}</th><th>单位数</th><th>有交易</th><th class="l">覆盖率</th><th>当年 GMV</th><th>上一年</th><th>同比</th></tr>` + rows.map(([k, t]) => `<tr><td>${esc(k)}</td><td>${t.n}</td><td>${t.act}</td><td class="barcell"><span class="n">${pct(t.act, t.n)}</span><span class="bar" title="${esc(k)}：${t.act} / ${t.n}" style="width:${t.n ? 36 * t.act / t.n : 0}px"></span></td><td>${fmt(t.gmv)}</td><td>${fmt(t.prev)}</td><td class="${t.gmv >= t.prev ? 'pos' : 'neg'}">${t.prev ? signed((t.gmv / t.prev - 1) * 100) + '%' : '—'}</td></tr>`).join('');
+  const regTable = rows => `<tr><th>${seg === '医疗' ? '区划' : '所在地市'}</th><th>单位数</th><th>有交易</th><th class="l">覆盖率</th><th>当年 GMV</th><th>上一年</th><th>同比</th></tr>` + rows.map(([k, t]) => `<tr><td>${esc(lab(k))}</td><td>${t.n}</td><td>${t.act}</td><td class="barcell"><span class="n">${pct(t.act, t.n)}</span><span class="bar" title="${esc(k)}：${t.act} / ${t.n}" style="width:${t.n ? 36 * t.act / t.n : 0}px"></span></td><td>${fmt(t.gmv)}</td><td>${fmt(t.prev)}</td><td class="${t.gmv >= t.prev ? 'pos' : 'neg'}">${t.prev ? signed((t.gmv / t.prev - 1) * 100) + '%' : '—'}</td></tr>`).join('');
   $('regtitle').textContent = seg === '医疗' ? '各区划覆盖情况' : '各地市覆盖情况（按学校所在地）';
   $('regions').innerHTML = regTable(by('grp'));
+  const out = us.filter(u => (u.grp || '未匹配') === '未匹配').length;
+  $('regnote').textContent = out ? (seg === '医疗' ? `“不在公立名单内”的 ${out} 家出现在 idata 的查询名单里，但不在公立医疗机构名单中：多数是民营医院，少数是名称写法不同，所以没有区划和类型。它们都没有交易。` : `“不在公立名单内”的 ${out} 所不在学校清单里，所以没有所在地市。`) : '';
   if (seg === '医疗') {
     $('typetitle').textContent = '按机构类型';
-    $('types').innerHTML = `<tr><th>类型</th><th>单位数</th><th>有交易</th><th class="l">覆盖率</th><th>当年 GMV</th><th>同比</th><th>户均</th><th>未覆盖</th></tr>` + by('typ').map(([k, t]) => `<tr><td>${esc(k)}</td><td>${t.n}</td><td>${t.act}</td><td class="barcell"><span class="n">${pct(t.act, t.n)}</span><span class="bar" style="width:${t.n ? 36 * t.act / t.n : 0}px" title="${esc(k)}：${t.act} / ${t.n}"></span></td><td>${fmt(t.gmv)}</td><td class="${t.gmv >= t.prev ? 'pos' : 'neg'}">${t.prev ? signed((t.gmv / t.prev - 1) * 100) + '%' : '—'}</td><td>${t.act ? fmt(t.gmv / t.act, 2) : '—'}</td><td>${t.n - t.act}</td></tr>`).join('');
+    $('types').innerHTML = `<tr><th>类型</th><th>单位数</th><th>有交易</th><th class="l">覆盖率</th><th>当年 GMV</th><th>同比</th><th>户均</th><th>未覆盖</th></tr>` + by('typ').map(([k, t]) => `<tr><td>${esc(lab(k))}</td><td>${t.n}</td><td>${t.act}</td><td class="barcell"><span class="n">${pct(t.act, t.n)}</span><span class="bar" style="width:${t.n ? 36 * t.act / t.n : 0}px" title="${esc(k)}：${t.act} / ${t.n}"></span></td><td>${fmt(t.gmv)}</td><td class="${t.gmv >= t.prev ? 'pos' : 'neg'}">${t.prev ? signed((t.gmv / t.prev - 1) * 100) + '%' : '—'}</td><td>${t.act ? fmt(t.gmv / t.act, 2) : '—'}</td><td>${t.n - t.act}</td></tr>`).join('');
     $('typenote').textContent = '户均为有交易单位的平均年 GMV（万元），可作为同类新客户首年目标的参考。';
   } else {
     $('typetitle').textContent = '使用状态（来自学校清单的跟进记录）';
     const m = new Map(); for (const u of us) { const k = u.st || '无跟进信息'; m.set(k, (m.get(k) || 0) + 1); }
     const order = ['持续交易', '已注册无交易', '交易流失', '未注册', '无跟进信息'];
     const rows = [...m].sort((a, b) => (order.indexOf(a[0]) + 99) % 99 - (order.indexOf(b[0]) + 99) % 99);
-    $('types').innerHTML = `<tr><th>状态</th><th>学校数</th><th class="l">占比</th></tr>` + rows.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${n}</td><td class="barcell"><span class="n">${pct(n, us.length)}</span><span class="bar" title="${esc(k)}：${n} 所" style="width:${36 * n / us.length}px"></span></td></tr>`).join('');
+    $('types').innerHTML = `<tr><th>状态</th><th>学校数</th><th class="l">占比</th></tr>` + rows.map(([k, n]) => `<tr><td>${esc(lab(k))}</td><td>${n}</td><td class="barcell"><span class="n">${pct(n, us.length)}</span><span class="bar" title="${esc(k)}：${n} 所" style="width:${36 * n / us.length}px"></span></td></tr>`).join('');
     $('typenote').textContent = '状态来自 2026 年 12 月的学校清单，导入新交易数据不会更新这一栏。';
   }
   renderCustomers(us);
@@ -240,7 +243,7 @@ function renderCustomers(us){
   const all = customerRows(us), rows = all.slice(0, 40);
   const cls = {'巩固': '', '保有提升': 'up', '修复': 'warn', '挽回': 'down'};
   $('ccount').textContent = all.length > 40 ? `共 ${all.length} 家，显示前 40 家` : `共 ${all.length} 家`;
-  $('customers').innerHTML = `<tr><th>单位</th><th class="l">${seg === '医疗' ? '区划' : '地市'}</th><th>上一年</th><th>当年</th><th>增减</th><th class="l">类型</th><th>下一年目标</th></tr>` + (rows.length ? rows.map(r => `<tr><td>${esc(r.name)}</td><td class="l">${esc(r.grp)}</td><td>${fmt(r.prev, 2)}</td><td>${fmt(r.cur, 2)}</td><td class="${r.diff >= 0 ? 'pos' : 'neg'}">${signed(r.diff)}</td><td class="l"><span class="chip ${cls[r.typ2]}">${r.typ2}</span></td><td>${fmt(r.t)}</td></tr>`).join('') : `<tr><td colspan="7">没有符合条件的单位。</td></tr>`);
+  $('customers').innerHTML = `<tr><th>单位</th><th class="l">${seg === '医疗' ? '区划' : '地市'}</th><th>上一年</th><th>当年</th><th>增减</th><th class="l">类型</th><th>下一年目标</th></tr>` + (rows.length ? rows.map(r => `<tr><td>${esc(r.name)}</td><td class="l">${esc(lab(r.grp))}</td><td>${fmt(r.prev, 2)}</td><td>${fmt(r.cur, 2)}</td><td class="${r.diff >= 0 ? 'pos' : 'neg'}">${signed(r.diff)}</td><td class="l"><span class="chip ${cls[r.typ2]}">${r.typ2}</span></td><td>${fmt(r.t)}</td></tr>`).join('') : `<tr><td colspan="7">没有符合条件的单位。</td></tr>`);
 }
 
 // 导入
